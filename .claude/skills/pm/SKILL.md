@@ -39,7 +39,7 @@ gh issue list --label bug --state open --json number,title,labels,milestone
 | REQ_REVIEW | plan の PR | 要求の全観点を相互レビューし、未解決の Critical・Major がない | 相互レビュー |
 | G1 | plan の PR | PR がマージされた | 人 |
 | DESIGN_REVIEW | 設計の Draft PR | 設計の全観点を相互レビューし、未解決の Critical・Major がない | 相互レビュー |
-| G2 | 設計の Draft PR | `design-ok` のラベルが付いた | 人 |
+| G2 | 設計の Draft PR | `design-ok` のラベルが付いた（PR は Draft のまま。Ready for review にはしない） | 人 |
 | RED | テストだけのコミット | その PR の TC がすべて、アサーションで失敗する | CI |
 | GREEN | 最新のコミット | `npm run check` が通り、TC がすべて通る | CI |
 | TRACE | 最新のコミット | 要求 → 受入基準 → テストがそろっている（不具合なら回帰テストがある） | CI |
@@ -62,6 +62,8 @@ gh issue list --label bug --state open --json number,title,labels,milestone
 | テストのコミットがあり、CI が通らない | 実装する | implementer |
 | CI が通った | 観点ごとにレビューする → 指摘を直す → Ready for review | reviewer → 作成者 |
 | Ready for review | 止まる。人にマージを頼む | 人 |
+| plan の機能がすべて release にマージされ、未解決の不具合がない | release → main の PR を作る（`git-workflow` の「release を終える」）→ 止まる。人にマージを頼む | PM → 人 |
+| main に、release にない変更がある（テンプレートの変更・hotfix） | release に取り込む PR を作る（`git-workflow` の「main の変更を release に取り込む」） | PM |
 | `severity:high` の不具合がある | 機能より先に直す（`git-workflow` の「不具合」） | test-designer → implementer |
 
 - 1 回の `/pm` で進めるのは、人の判断が要るところまで
