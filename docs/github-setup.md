@@ -105,5 +105,17 @@ Rules（下の表にないものはオフのまま）:
 ## 注意
 
 - **承認は、PR の作者以外の人が行う**。ローカルの Claude Code は、人の GitHub のアカウント（`gh` の認証）で PR を出すため、PR の作者はその人になる。その人は自分の PR を承認できないので、**別の人の承認が要る**
-- 1 人で運用すると、承認する人がいなくなりマージできない。チームの人数は未決（`docs/design.md` の「未決事項」）。決まるまでは、承認する人を 2 人以上確保する
+- 1 人で運用すると、承認する人がいなくなりマージできない。下の「1 人で運用するとき」に従う
 - CI のジョブの名前（`.github/workflows/ci.yml` の `check`）を変えたら、「2.」「3.」の Status checks も直す。直さないと、どの PR もマージできなくなる
+
+## 1 人で運用するとき
+
+PR の作者は、自分の PR を承認できない（GitHub の仕様）。ローカルの AI が人のアカウントで PR を出すと、1 人では承認できない。次の順に進める。
+
+1. **当面**: 「2.」「3.」の Rulesets で、Required approvals を **0**、Require approval of the most recent reviewable push を **オフ** にする
+   - PR が必須なこと、CI（`check`）の合格が必須なこと、force push と削除の禁止は残す
+   - 人がレビューしてマージすることを、承認とする（AI はマージしない）
+2. **その後**: AI 用の bot（GitHub App）を作り、AI の push と PR を bot の名前で行う。手順は [github-app-bot.md](github-app-bot.md)
+   - PR の作者が bot になるので、人が自分のアカウントで承認できる
+   - bot で PR を出せることを確かめたら、Required approvals を **1** に、Require approval of the most recent reviewable push を **オン** に戻す
+- 2 つ目の個人のアカウントを作って自分の PR を承認することはしない。無料の個人アカウントは 1 人 1 つまで（GitHub の規約）
