@@ -1,12 +1,9 @@
-// 雛形（RED 用）。実装は GREEN で書く
 export const LIMIT = 140;
 
 export function formatCount(count: number): string {
-  void count;
-  return '';
+  return `${count} / ${LIMIT}`;
 }
 
 export function formatWarning(count: number): string | null {
-  void count;
-  return '';
+  return count > LIMIT ? `上限を ${count - LIMIT} 文字超えています` : null;
 }
