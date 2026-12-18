@@ -41,4 +41,7 @@ it('[LOGIN-TC-07][BUG-123] 空のパスワードではログインできない',
 
 - function の PR: その機能のすべての要求に受入基準があり、すべての受入基準にテストがあり、そのテストが通っている
 - fix・hotfix の PR: 不具合の ID を含む回帰テストがあり、通っている
+- plan の PR: ID の形・重複、すべての要求に受入基準があり、すべての受入基準に要求がある
+- function の PR では、設計書がその機能のすべての要求を参照し、DES を 1 つ以上持つことも確かめる。Draft でまだテストがないあいだは、テストの確かめを省く
 - テストの結果は JUnit XML（`app/reports/junit.xml`）でも出力し、テスト名の ID で照合する
+- 手元で確かめる（リポジトリの直下で。先に `cd app && npm run test`）: `node .github/scripts/trace.mjs --base release/vX.Y`
