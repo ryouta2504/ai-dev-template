@@ -16,6 +16,9 @@ description: ブランチの切り方、PR の宛先とマージ方式、コミ�
 | `hotfix/BUG-<番号>` | main | main（その後 release にも取り込む） | squash |
 
 - main と `release/*` には直接コミット・push しない。必ず PR を通す
+- **`release/vX.Y` は人が作る**（G0）。AI は `release/*` に push できない（フックで止まる）。人は次のどちらかで作る
+  - ターミナル（Claude Code の入力欄なら先頭に `!`）: `git push origin main:release/vX.Y`
+  - GitHub の画面: ブランチの一覧 → New branch → 名前 `release/vX.Y`、元 `main`
 - 機能の名前は plan で決めた短い英字。ID では大文字（`LOGIN`）、ブランチ名では小文字（`function/login`）
 - 同時に進める release は 1 つ。今の release の仕上げ中に、次のバージョンの plan だけは先に始めてよい
 - force push はしない。直すときは新しいコミットを積む

@@ -54,7 +54,7 @@ gh issue list --label bug --state open --json number,title,labels,milestone
 
 | 状態 | 次の作業 | 担当 |
 |---|---|---|
-| release がない | 人に、バージョンと release を始めてよいかを聞く | 人 |
+| release がない | 人に、バージョンと release を始めてよいかを聞き、`release/vX.Y` を作ってもらう（作り方は `git-workflow`） | 人 |
 | plan がない、または plan の PR が未マージ | plan を書く → PR | requirements |
 | plan にある機能に function ブランチがない | ブランチを切り、設計を書く → Draft PR | architect |
 | Draft PR に `design-ok` がない | 止まる。人に設計の確認を頼む | 人 |
