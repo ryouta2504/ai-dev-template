@@ -14,6 +14,8 @@ description: ブランチの切り方、PR の宛先とマージ方式、コミ�
 | `function/<機能名>` | release/vX.Y | release/vX.Y | squash |
 | `fix/BUG-<番号>` | release/vX.Y | release/vX.Y | squash |
 | `hotfix/BUG-<番号>` | main | main（その後 release にも取り込む） | squash |
+| `chore/sync-main-vX.Y` | release/vX.Y | release/vX.Y | squash |
+| `chore/<名前>`（テンプレートの変更） | main | main | squash |
 
 - main と `release/*` には直接コミット・push しない。必ず PR を通す
 - **`release/vX.Y` は人が作る**（G0）。AI は `release/*` に push できない（フックで止まる）。人は次のどちらかで作る
@@ -53,10 +55,27 @@ Refs: BUG-123, LOGIN-AC-01-1
 ## 機能の PR の段階
 
 1. 設計書のコミットで **Draft PR** を出す（宛先は release/vX.Y）
-2. 人が設計を確認し、`design-ok` のラベルを付ける
+2. 人が設計を確認し、`design-ok` のラベルを付ける（G2）。PR は Draft のままにする。Ready for review にすると、テストのない PR として CI が落ちる
 3. テストだけのコミット（`test(...)`）→ 実装のコミット（`feat(...)`）
 4. CI が通り、レビューの指摘を直したら Ready for review にする（`gh pr ready`）
-5. 人がマージする
+5. 人がマージする（G3）
+
+## main の変更を release に取り込む
+
+main にだけある変更（テンプレートの変更・hotfix）は、release に取り込んでから機能を進める。
+
+1. `git switch -c chore/sync-main-vX.Y origin/release/vX.Y`
+2. `git merge origin/main`（衝突したら、main の内容を正として直す）
+3. push し、`release/vX.Y` 宛ての PR を出す（タイトル `chore: main の変更を release/vX.Y に取り込む`）
+4. CI が通ったら、人がマージする
+
+## release を終える
+
+plan の機能がすべて release にマージされ、未解決の不具合がなくなったら行う。
+
+1. PM が `release/vX.Y` → main の PR を出す（タイトル `chore(release): vX.Y`。本文に含む PR の番号と `Refs:` の REQ を書く）
+2. CI が通ったら、人がマージする。マージ方式は**マージコミット**（squash しない）
+3. 次の release は、人が main から新しく作る（G0）
 
 ## 不具合
 
@@ -69,7 +88,7 @@ Refs: BUG-123, LOGIN-AC-01-1
 - 不具合は GitHub Issues で管理する（機能は Issues に登録しない）。ID は `BUG-<Issue の番号>`
 - 直す前に、不具合を再現して失敗する回帰テストを書く（`.claude/skills/tdd/SKILL.md`）
 - 直したバージョンはマイルストーン（`v1.2.1`）で残す
-- hotfix をマージしたら、開発中の release にも取り込む（`git cherry-pick` した `fix/BUG-<番号>` の PR）
+- hotfix をマージしたら、開発中の release にも取り込む（「main の変更を release に取り込む」）
 
 ## ラベル
 

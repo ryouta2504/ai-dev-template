@@ -7,7 +7,8 @@ on:
   pull_request:
     branches: [main, 'release/**']
     # ready_for_review: Draft から Ready にしたとき、テストの確かめを省かずにやり直す
-    types: [opened, synchronize, reopened, ready_for_review]
+    # converted_to_draft: Draft に戻したとき、Draft の扱い（テストがなくてもよい）でやり直す
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   push:
     branches: [main, 'release/**']
 
