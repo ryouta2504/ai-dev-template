@@ -2,6 +2,13 @@
 
 - 要求: docs/releases/v0.1/plan.md の「CHARCOUNT: 文字数カウンター」
 
+## 前提
+
+- 対象の環境: 主要ブラウザ（Chrome・Edge・Safari・Firefox）の最新版だけ。どれも `Intl.Segmenter` を持つ。`Intl.Segmenter` を持たない環境は v0.1 の対象外とし、設計では代わりの数え方を作らない
+- テストの環境:
+  - Node.js は app/.nvmrc の版（24）を使う。この版の公式のビルドは `Intl.Segmenter` と full ICU を持つ
+  - app/vite.config.ts の `environment` は `jsdom`、`include` は `src/**/*.test.ts`（と `tests/**/*.test.ts`）。この機能のテストは `src/**/*.test.ts` に合う場所に置く
+
 ## ファイルの分け方
 
 | ファイル | 中身 |
@@ -9,7 +16,7 @@
 | app/src/features/charcount/countGraphemes.ts | 文字列の文字数を返す関数（DES-01） |
 | app/src/features/charcount/format.ts | 上限 `LIMIT = 140` と、表示する文字列を作る関数（DES-02） |
 | app/src/features/charcount/mountCharCounter.ts | 入力欄と表示を作り、更新する（DES-03・DES-04） |
-| app/src/main.ts | `#app` に `mountCharCounter` を呼ぶだけ（今の仮の中身は置き換える） |
+| app/src/main.ts | `document.querySelector('#app')` で root を探し、`mountCharCounter` を呼ぶだけ（今の仮の中身は置き換える） |
 
 ## CHARCOUNT-DES-01 文字数の数え方
 
@@ -30,11 +37,11 @@
 | `'a b\n'` | 4 |
 | `'\r\n'` | 1（UAX #29 の GB3。textarea の値は改行が `\n` になるので、通常は出ない） |
 
-- 失敗のとき: 例外を投げない。`Intl.Segmenter` がない環境の扱いは「懸念」に書く（設計では代わりの数え方を作らない）
+- 失敗のとき: 「前提」の対象の環境（`Intl.Segmenter` がある環境）では、どの文字列を与えても例外を投げない。対象外の環境での振る舞いは約束しない
 
 ## CHARCOUNT-DES-02 表示する文字列
 
-- 満たすもの: CHARCOUNT-REQ-01, CHARCOUNT-REQ-02, CHARCOUNT-AC-01-1, CHARCOUNT-AC-02-1, CHARCOUNT-AC-02-2, CHARCOUNT-AC-02-4
+- 満たすもの: CHARCOUNT-REQ-01, CHARCOUNT-REQ-02, CHARCOUNT-AC-01-1, CHARCOUNT-AC-01-2, CHARCOUNT-AC-01-3, CHARCOUNT-AC-01-4, CHARCOUNT-AC-01-5, CHARCOUNT-AC-01-6, CHARCOUNT-AC-01-7, CHARCOUNT-AC-01-8, CHARCOUNT-AC-01-9, CHARCOUNT-AC-01-10, CHARCOUNT-AC-02-1, CHARCOUNT-AC-02-2, CHARCOUNT-AC-02-3, CHARCOUNT-AC-02-4, CHARCOUNT-AC-02-5, CHARCOUNT-AC-03-1（どれも、この DES の文字列で表示を判定する）
 - 置き場所: app/src/features/charcount/format.ts
 - 振る舞い:
   - `LIMIT = 140` を定数として公開する
@@ -55,7 +62,7 @@
 - 満たすもの: CHARCOUNT-REQ-01, CHARCOUNT-REQ-02, CHARCOUNT-REQ-03, CHARCOUNT-AC-01-1, CHARCOUNT-AC-01-2, CHARCOUNT-AC-01-3, CHARCOUNT-AC-01-4, CHARCOUNT-AC-01-5, CHARCOUNT-AC-01-6, CHARCOUNT-AC-01-7, CHARCOUNT-AC-01-8, CHARCOUNT-AC-01-9, CHARCOUNT-AC-01-10, CHARCOUNT-AC-02-1, CHARCOUNT-AC-02-2, CHARCOUNT-AC-02-3, CHARCOUNT-AC-02-4, CHARCOUNT-AC-02-5, CHARCOUNT-AC-03-1
 - 置き場所: app/src/features/charcount/mountCharCounter.ts, app/src/main.ts
 - 振る舞い:
-  - `mountCharCounter(root: HTMLElement): void` は、`root` の中に次の 3 つを作る
+  - `mountCharCounter(root: HTMLElement): void` は、`root` の子要素を次の 3 つで置き換える（`root.replaceChildren(...)`）。`root` に前からあった子要素は残らない。同じ `root` に 2 回呼んでも、中にあるのは最後に作った 1 組だけになる
 
 | 部品 | 要素 | テストでの探し方 |
 |---|---|---|
@@ -69,10 +76,11 @@
   - 警告がない状態では、警告の要素の文字列は空なので、`/^上限を/` に一致する要素は DOM にない
 - IME で変換中の文字:
   - 変換中も、ブラウザは textarea の値を変換中の文字列に変え、`input` イベント（`isComposing: true`）を出す。この `input` も無視せず、上と同じ更新をする（`isComposing` で処理を分けない。`compositionstart`・`compositionend` は聞かない）
-  - これで、数える対象は常に「入力欄に今出ている文字列」になる（AC-01-8・AC-01-10・AC-02-5）
+  - これで CHARCOUNT-AC-01-8・CHARCOUNT-AC-01-10・CHARCOUNT-AC-02-5 を満たす
 - ドラッグとブラウザの自動入力（受入基準で確かめない）:
   - 特別な処理はしない。ブラウザがこれらで `input` イベントを出せば、ほかの入力と同じに数え直す。出さないブラウザでの表示のずれは v0.1 では扱わない
-- 失敗のとき: `root` がない場合、`main.ts` は何もしない（今の仮の `main.ts` と同じ扱い）
+- main.ts: `document.querySelector('#app')` で root を探す。見つかれば `mountCharCounter(root)` を呼ぶ
+- 失敗のとき: `document.querySelector('#app')` が `null` なら、`main.ts` は何もせずに終える（例外を投げない）
 
 ## CHARCOUNT-DES-04 入力を制限しない
 
@@ -96,7 +104,8 @@
 
 ## テストの方針
 
-- テストは `app/src/features/charcount/` の下に `*.test.ts` で置く（vite.config.ts の `include` に合う）
+- テストは `app/src/features/charcount/` の下に `*.test.ts` で置く（「前提」の `include` に合う）
+- テスト用の依存: `@testing-library/dom` はもう入っている。`@testing-library/user-event` は、テストの担当が app/package.json と app/package-lock.json の `devDependencies` に足す（置き場所: app/package.json, app/package-lock.json）
 - 単体（Vitest + jsdom）で確かめる:
   - DES-01 の表を `countGraphemes` に、DES-02 の表を `formatCount`・`formatWarning` に直接与えて確かめる
   - 受入基準は、`mountCharCounter` で作った DOM に Testing Library（`@testing-library/dom` と `@testing-library/user-event`）で操作して確かめる
@@ -113,14 +122,12 @@
 | AC-02-1 | 単体 | 'a'×140 を `user.paste` で入れる（`user.type` で 140 回打つと遅いため。どちらも `input` を出す） |
 | AC-02-2 | 単体 | 'a'×141 を `user.paste` で入れる |
 | AC-02-3 | 単体 | 'a'×141 のあと `user.type(textarea, '{Backspace}')` |
-| AC-03-1 | 単体 | 'a'×141 を入れ、カーソルを末尾に置いて `user.type(textarea, 'b')`。`textarea.value` が 142 文字で末尾が 'b'、表示が「142 / 140」「上限を 2 文字超えています」 |
+| AC-03-1 | 単体 | 'a'×141 を入れ、カーソルを末尾に置いて `user.type(textarea, 'b')`。そのあと `textarea.value` と表示を読み、CHARCOUNT-AC-03-1 の期待する結果と比べる |
 
 - E2E で確かめる受入基準: なし（v0.1）。IME の実機での振る舞いは「懸念」に書く
 - テスト環境に `Intl.Segmenter` があることを、DES-01 の単体テストの前提として 1 つ確かめる（ない環境で、数え方の誤りと見分けがつくように）
 
 ## 懸念
 
-- 対象のブラウザ（とその版）が plan に決まっていない。`Intl.Segmenter` は主要なブラウザの新しい版にはあるが、ない環境での扱い（表示しない・別の数え方をする・動かないままにする）は要求で決める必要がある。設計では代わりの数え方を作っていない
 - AC-01-8・AC-01-10・AC-02-5 は、単体テストでは IME のイベントを模擬するだけで、本物の IME で「入力欄に出ている文字列」が textarea の値になっているかは確かめられない。本物で確かめるなら E2E（Playwright で Chromium の CDP `Input.imeSetComposition` を使うなど）が要るが、E2E の環境があるかは今回の読むものに含まれず、確かめていない
-- `@testing-library/dom`・`@testing-library/user-event` が app の依存に入っているかは、今回の読むものに含まれず、確かめていない。ない場合は追加が要る
 - ブラウザの自動入力で `input` イベントを出さないものがあると、表示が古いままになる。v0.1 の対象外と plan にあるので、設計では手当てしていない
