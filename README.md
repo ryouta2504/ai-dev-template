@@ -21,7 +21,10 @@ README.md                  このファイル
   skills/                  詳しい手順。必要なときだけ読む（/pm・TDD・トレーサビリティ・レビューなど）
   hooks/                   最小限の見張り（PM はコードを書かない、main への直接の push・force push・マージをしない）
   settings.json            フックの登録と、禁止するコマンド
-.github/workflows/ci.yml   CI。PR と push で app/ の npm run check を実行する
+.github/
+  workflows/ci.yml         CI。GREEN（app/ の npm run check）・TRACE・RED を判定する
+  scripts/                 TRACE・RED の判定のスクリプトと、そのテスト
+  pull_request_template.md PR の本文の雛形（Refs・確認の項目）
 docs/                      文書
   design.md                この仕組みの設計
   github-setup.md          ブランチ保護の設定手順（管理者が GitHub の画面で行う）
@@ -82,7 +85,7 @@ main ← hotfix/BUG-<番号>（本番の不具合）
 
 ## まだないもの
 
-- CI での RED・TRACE の判定と、相互レビューの記録の照合（今は決まりとして書いてあるだけ）
+- 相互レビューの記録の照合（今は決まりとして書いてあるだけ）
 - E2E（Playwright）
-- PR と Issue のテンプレート、CODEOWNERS（担当者が未決）
+- Issue のテンプレート、CODEOWNERS（担当者が未決）
 - CI の AI のエージェント（design.md の 13 章）

@@ -1,10 +1,13 @@
-# 検査: app/ で npm run check（lint・typecheck・test・build）
+# 検査: GREEN（app/ で npm run check）・TRACE・RED
 # ジョブ名の "check" は、ブランチ保護の「必須のステータスチェック」に登録する名前。変えるときはブランチ保護も直す
+# RED と TRACE は同じジョブのステップなので、"check" が通ることが、全部のゲートが通ることになる
 name: CI
 
 on:
   pull_request:
     branches: [main, 'release/**']
+    # ready_for_review: Draft から Ready にしたとき、テストの確かめを省かずにやり直す
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main, 'release/**']
 
@@ -19,7 +22,7 @@ jobs:
   check:
     name: check
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: app
@@ -27,6 +30,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          # RED はテストだけのコミットを取り出すので、履歴がすべて要る
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -34,12 +39,36 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
 
+      - name: 仕組みのスクリプトのテスト
+        working-directory: .
+        run: node --test ".github/scripts/*.test.mjs"
+
       - run: npm ci
 
-      - run: npm run check
+      - name: GREEN（npm run check）
+        run: npm run check
+
+      - name: TRACE
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        working-directory: .
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+          IS_DRAFT: ${{ github.event.pull_request.draft }}
+        run: node .github/scripts/trace.mjs
+
+      - name: RED
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        working-directory: .
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          IS_DRAFT: ${{ github.event.pull_request.draft }}
+        run: node .github/scripts/red.mjs
 
       - name: テストの結果（JUnit XML）を残す
-        if: always()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: junit

@@ -67,6 +67,7 @@ Web のアプリと道具は `app/` にある。npm のコマンドは `app/` �
 | `npm run lint` / `typecheck` / `test` / `build` | 個別に実行する |
 | `npm run format` | Prettier で整形する |
 | `npm run dev` | 開発サーバー |
+| `node .github/scripts/trace.mjs` / `red.mjs` | TRACE・RED を手元で確かめる（リポジトリの直下で。CI と同じ） |
 
 ## してはいけないこと
 
