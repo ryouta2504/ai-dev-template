@@ -49,8 +49,9 @@ jobs:
       - name: GREEN（npm run check）
         run: npm run check
 
-      - name: E2E（release → main の PR だけ）
-        if: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && startsWith(github.head_ref, 'release/') }}
+      # E2E は release → main の PR で実行する。ほかの PR でも確かめたいときは、`e2e` のラベルを付ける
+      - name: E2E（release → main の PR と、e2e のラベルの PR）
+        if: ${{ github.event_name == 'pull_request' && ((github.base_ref == 'main' && startsWith(github.head_ref, 'release/')) || contains(github.event.pull_request.labels.*.name, 'e2e')) }}
         run: |
           npx playwright install --with-deps chromium
           npm run e2e

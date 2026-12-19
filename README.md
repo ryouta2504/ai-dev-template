@@ -80,12 +80,12 @@ main ← hotfix/BUG-<番号>（本番の不具合）
 | `npm run typecheck` | 型チェック |
 | `npm run test` | テスト（結果は `app/reports/junit.xml` にも出る） |
 | `npm run build` | ビルド（`app/dist/`） |
+| `npm run e2e` | E2E（Playwright。`app/e2e/`。初回は `npx playwright install chromium`） |
 | `npm run dev` | 開発サーバー |
 | `npm run format` | 整形 |
 
 ## まだないもの
 
 - 相互レビューの記録の照合（今は決まりとして書いてあるだけ）
-- E2E（Playwright）
 - Issue のテンプレート、CODEOWNERS（担当者が未決）
 - CI の AI のエージェント（design.md の 13 章）
