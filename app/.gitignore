@@ -3,3 +3,5 @@ dist/
 coverage/
 reports/
 *.local
+test-results/
+playwright-report/

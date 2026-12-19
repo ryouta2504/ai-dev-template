@@ -99,3 +99,4 @@ plan の機能がすべて release にマージされ、未解決の不具合が
 | `request` | 要望の Issue（CI の要求分析を動かす） | 人 |
 | `design-ok` | 設計を承認した（CI のテストと実装を動かす） | 人だけ |
 | `fix-me` | 不具合の修正を CI に任せる | 人・PM |
+| `e2e` | release → main 以外の PR でも、CI で E2E を実行する（ラベルを付けただけでは CI は動かない。付けた後の push か、close・reopen で動く） | 人・PM |
