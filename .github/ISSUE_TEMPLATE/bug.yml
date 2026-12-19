@@ -1,0 +1,63 @@
+# 不具合の報告。ID は BUG-<この Issue の番号>（.claude/skills/traceability/SKILL.md）
+# 重大度のラベル（severity:high・medium・low）は、報告を読んだ人が付ける（.claude/skills/git-workflow/SKILL.md の「ラベル」）
+name: 不具合の報告
+description: 決まった振る舞い（受入基準・設計）と違う動きを報告する
+labels: [bug]
+body:
+  - type: textarea
+    id: actual
+    attributes:
+      label: 起きたこと
+      description: 画面に出たもの、エラーの文、動かなかったこと
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待した振る舞い
+      description: わかれば、守られていない受入基準や設計の ID を書く（例 LOGIN-AC-01-1）
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現の手順
+      description: この手順は、そのまま回帰テストになる。番号を振り、入力した値も書く
+      placeholder: |
+        1. ログインの画面を開く
+        2. メールアドレスに a@example.com、パスワードを空のまま入れる
+        3. ログインを押す
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: どこで見つけたか
+      description: 直す場所が決まる（本番なら hotfix、それ以外は fix）
+      options:
+        - 本番
+        - リリースの確認中（release ブランチ）
+        - 機能の開発中
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: 環境
+      description: ブラウザと OS、わかればバージョンやコミット
+      placeholder: Chrome 140 / macOS 15、v1.2
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 重大度の見立て
+      description: 報告した人の見立て。ラベルは読んだ人が決めて付ける
+      options:
+        - わからない
+        - 高い（使えない・データが壊れる・回避できない）
+        - 中くらい（回避できるが困る）
+        - 低い（見た目・まれな場合）

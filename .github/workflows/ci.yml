@@ -49,6 +49,13 @@ jobs:
       - name: GREEN（npm run check）
         run: npm run check
 
+      # E2E は release → main の PR で実行する。ほかの PR でも確かめたいときは、`e2e` のラベルを付ける
+      - name: E2E（release → main の PR と、e2e のラベルの PR）
+        if: ${{ github.event_name == 'pull_request' && ((github.base_ref == 'main' && startsWith(github.head_ref, 'release/')) || contains(github.event.pull_request.labels.*.name, 'e2e')) }}
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e
+
       - name: TRACE
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         working-directory: .
@@ -73,5 +80,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: junit
-          path: app/reports/junit.xml
+          path: |
+            app/reports/junit.xml
+            app/reports/e2e-junit.xml
           if-no-files-found: ignore

@@ -44,4 +44,4 @@ description: テストを先に書く手順（RED → GREEN → REFACTOR）と�
 | 種類 | 場所 | 道具 |
 |---|---|---|
 | 単体・結合 | `app/src/**/<対象>.test.ts`（対象の隣） | Vitest（jsdom）＋ Testing Library |
-| E2E | `app/e2e/**/*.spec.ts` | Playwright（release → main の PR で実行） |
+| E2E | `app/e2e/**/*.spec.ts` | Playwright（release → main の PR と、`e2e` のラベルの PR で実行。手元は `npm run e2e`） |
