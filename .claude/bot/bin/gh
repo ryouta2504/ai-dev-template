@@ -1,0 +1,10 @@
+#!/bin/sh
+# gh を、bot のトークン（GH_TOKEN）で動かす。session-bot.mjs が、Claude Code のセッションの PATH の先頭にだけ置く
+# トークンを作れないときは、人のアカウントで動かずに止まる
+dir=$(cd "$(dirname "$0")" && pwd)
+real=$(PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -vx "$dir" | paste -sd: -) command -v gh) || {
+  echo "gh が見つかりません" >&2
+  exit 127
+}
+token=$(node "$dir/../token.mjs") || exit 1
+GH_TOKEN="$token" exec "$real" "$@"

@@ -49,14 +49,34 @@ Permissions → Repository permissions（下の表にないものは No access �
 
 App の画面 → Install App → 自分のアカウントの **Install** → **Only select repositories** → このリポジトリを選ぶ → Install
 
-## 4. AI に知らせる
+## 4. bot の設定を置く
 
-次の 2 つを AI に伝える（秘密鍵の中身は伝えない）。
+`~/.config/ai-dev-bot/app.json` を作り、自分だけが読めるようにする（`chmod 600`）。
 
-- App ID
-- 秘密鍵の場所（`~/.config/ai-dev-bot/key.pem`）
+```json
+{
+  "app_id": 1234567,
+  "slug": "<App の名前>",
+  "bot_user_id": 12345678
+}
+```
 
-AI は、bot の名前で push と PR を行うための設定を作る。秘密鍵から 1 時間だけ使えるトークンを作り、`git` と `gh` に渡す仕組みにする。
+- `app_id`: 「1.」で控えた App ID
+- `slug`: App の URL（`https://github.com/apps/<slug>`）の最後の部分
+- `bot_user_id`: `gh api 'users/<slug>%5Bbot%5D' --jq .id` で調べる
+
+置いたら、Claude Code のセッションを新しく始める。始めたときに「git と gh を bot（…[bot]）の名前で動かします」と出れば効いている。
+
+### 仕組み
+
+- `.claude/hooks/session-bot.mjs`（SessionStart）が、設定があるときだけ、そのセッションの Bash の環境変数を変える。人のターミナルの git と gh は変えない
+  - `gh`: PATH の先頭の `.claude/bot/bin/gh` が、bot のトークンを `GH_TOKEN` に入れて本物の gh を動かす
+  - `git push`: credential helper を `.claude/bot/git-credential.mjs` だけにする
+  - コミットの作者: `<slug>[bot]`
+- トークンは `.claude/bot/token.mjs` が秘密鍵から作る。使えるのはこのリポジトリだけで、1 時間で切れる（控えは `~/.config/ai-dev-bot/token.json`）
+- トークンを作れないときは、人のアカウントで動かずに止まる
+- bot には Workflows の権限がない。`.github/workflows/` を変えるコミットは bot では push できないので、人のターミナルで push する
+- 設定を外すときは `~/.config/ai-dev-bot/` を消し、セッションを始め直す
 
 ## 5. 承認の人数を戻す
 
