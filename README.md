@@ -20,6 +20,7 @@ README.md                  このファイル
   agents/                  部下の定義（requirements・architect・test-designer・implementer・reviewer・explorer）
   skills/                  詳しい手順。必要なときだけ読む（/pm・TDD・トレーサビリティ・レビューなど）
   hooks/                   最小限の見張り（PM はコードを書かない、main への直接の push・force push・マージをしない）
+  bot/                     AI の push と PR を bot（GitHub App）の名前で行う仕組み（docs/github-app-bot.md）
   settings.json            フックの登録と、禁止するコマンド
 .github/
   workflows/ci.yml         CI。GREEN（app/ の npm run check）・TRACE・RED を判定する
@@ -29,6 +30,7 @@ README.md                  このファイル
 docs/                      文書
   design.md                この仕組みの設計
   github-setup.md          ブランチ保護の設定手順（管理者が GitHub の画面で行う）
+  github-app-bot.md        AI 用の bot（GitHub App）の作り方と仕組み
 app/                       Web のアプリと道具
   src/                     製品のコード（今は仮の main.ts だけ）。テストは対象の隣に置く（*.test.ts）
   tests/setup.ts           テストの準備
